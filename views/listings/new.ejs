@@ -1,0 +1,53 @@
+   <% layout("/layouts/boilerplate") %>
+
+<body>
+
+    <div class="row mt-1">
+        <div class="col-8 offset-2">
+            <br><br>
+            <h3>ENTER YOUR DETAILS :</h3>
+     <form action="/listings" method="post" class="needs-validation" novalidate enctype="multipart/form-data">
+        <div>
+            <label for="title" class="form-label">Title</label>
+            <input type="text" name="listing[title]" placeholder="title" class="form-control" required>
+        </div>
+        
+        <br>
+        <div>
+            <label for="description" class="form-label">Description</label>
+            <textarea name="listing[description]"  placeholder="enter description" class="form-control" required></textarea>
+        </div>
+        <br>
+        <div>
+            <label for="image" class="form-label">Upload Image</label>
+            <input type="file" name="listing[image]"  class="form-control">
+        </div> 
+        <br>
+        <div class="row">
+        <div class="col-md-4">
+        <div>
+            <label for="price" class="form-label">Price</label>
+            <input type="text" placeholder="enter price" name="listing[price]" class="form-control" required>
+        </div> 
+        </div> 
+        <br>
+        <div class="col-md-8">
+         <div>
+            <label for="country" class="form-label">Country</label>
+            <input type="text" name="listing[country]" placeholder="enter country" class="form-control" required>
+        </div>
+        </div>
+        </div>
+        <br>
+       <div>
+            <label for="location" class="form-label">Location</label>
+            <input type="text" name="listing[location]" placeholder="enter location" class="form-control" required>
+        </div>
+        <br>
+        <button class="btn btn-dark add-btn mt-3">ADD</button>
+        <br><br>
+    </form>
+    </div>
+    </div>
+</body>
+</html>
