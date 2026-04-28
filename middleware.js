@@ -71,4 +71,7 @@ module.exports.addImageToBody = (req, res, next) => {
     }
     next();
 };
-
+ module.exports.global=((req, res, next) => {
+    res.locals.currUser = req.user;
+    next();
+});

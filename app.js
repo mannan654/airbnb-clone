@@ -9,10 +9,15 @@ const  path =require("path");
 const methodOverride=require("method-override");
 const ejsmate = require("ejs-mate");
 const ExpressError= require("./utils/ExpressError.js");
+const paymentRouter = require("./routes/payment.js");
+
+
+
 
 const listings = require("./routes/listing.js");
 const reviews = require("./routes/review.js");
 const users = require("./routes/user.js");
+const bookingRouter = require("./routes/booking.js");
 
 
 //cookie and session
@@ -77,9 +82,6 @@ const sessionOptions = {
     }
 };
 
-/*app.get("/", (req,res) => {
-     res.send("hey i am working")
-})*/
 
 
 
@@ -90,8 +92,8 @@ app.use(flash());
 //authentication
 app.use(passport.initialize());
 app.use(passport.session());
-passport.use(new LocalStrategy(User.authenticate()));
 
+passport.use(new LocalStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
@@ -107,14 +109,12 @@ app.use("/listings",listings);
 app.use("/listings/:id/reviews",reviews);
 app.use("/",users);
 
-/*app.get("/demouser", async (req,res) => {
-    let fakeuser = new User ({
-        email: "student@gmail.com",
-        username: "manan karne "
-    })
-    let registeredUser =  await User.register(fakeuser, "hello");
-    res.send(registeredUser);
-});*/
+app.use("/listings/:id/bookings", bookingRouter);
+
+//  for viewing all bookings
+app.use("/bookings", bookingRouter);
+
+app.use("/", paymentRouter);
 
 
 app.use((req,res,next) => {

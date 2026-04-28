@@ -1,0 +1,29 @@
+<%- layout("/layouts/boilerplate") %>
+
+<div class="row offset-3 mt-3">
+    <div class="col-8">
+        <h3><u>My Bookings:</u></h3>
+        <% if (bookings.length === 0) { %>
+            <p>No bookings yet. <a href="/listings">Browse listings</a></p>
+        <% } %>
+
+        <% for (let booking of bookings) { %>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title"><%= booking.listing.title %></h5>
+                <p class="card-text">
+                    <b>Check-In:</b> <%= booking.checkIn.toDateString() %> <br>
+                    <b>Check-Out:</b> <%= booking.checkOut.toDateString() %> <br>
+                    <b>Total:</b> &#x20B9;<%= booking.totalRent.toLocaleString("en-IN") %> <br>
+                    <b>Status:</b> <%= booking.status %>
+                </p>
+                <% if (booking.status !== "cancelled") { %>
+                <form action="/bookings/<%= booking._id %>/cancel?_method=POST" method="post">
+                    <button class="btn btn-dark">Cancel Booking</button>
+                </form>
+                <% } %>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</div>

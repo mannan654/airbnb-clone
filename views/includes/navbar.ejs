@@ -39,7 +39,7 @@
       <ul class="navbar-nav mb-2 mb-lg-0">
        
         <li class="nav-item">
-          <a class="nav-link" href="/listings">Explore</a>
+          <a class="nav-link" href="/listings">TouristHub</a>
         </li>
       </ul>
 
@@ -53,7 +53,7 @@
       <!-- RIGHT SIDE DROPDOWN -->
       <ul class="navbar-nav ms-auto">
          <li class="nav-item">
-          <a class="nav-link" href="/listings/new">Add new Listing</a>
+          <a class="nav-link" href="/listings/new"><b>Add new Listing</b></a>
         </li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button"
@@ -71,6 +71,8 @@
               <% if (currUser) { %>
               
               <li><a class="dropdown-item" href="/logout">LOGOUT</a></li>
+              <li><a href="/bookings" class="nav-link">My Bookings</a></li>    
+
               
               <% } %>  
           </ul>

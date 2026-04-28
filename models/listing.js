@@ -32,7 +32,10 @@ const listingSchema = new Schema({
         type: Schema.Types.ObjectId,
         ref: "Review",
     }],
-   
+   isBooked:{
+    type:Boolean,
+    default:false
+   }
 });
 
 const Listing = mongoose.model("Listing", listingSchema);

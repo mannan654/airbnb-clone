@@ -51,6 +51,32 @@
         </div>
         </div>
 
+        <%# Booking Form — only show to logged-in non-owners %>
+<% if (currUser && !listing.owner._id.equals(currUser._id)) { %>
+<div class="row offset-3 mb-3">
+    <div class="col-8">
+        <h4><b>Book this Listing</b></h4>
+
+        <div class="mb-3 mt-3">
+            <label for="checkIn" class="form-label">Check-In Date</label>
+            <input type="date" id="checkIn" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="checkOut" class="form-label">Check-Out Date</label>
+            <input type="date" id="checkOut" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <p><b>Price:</b> &#x20B9;<%= listing.price.toLocaleString("en-IN") %>/night</p>
+            <p id="totalRent"></p>
+        </div>
+
+        <button class="btn btn-dark" id="payBtn" disabled>Proceed to Pay</button>
+    </div>
+</div>
+<% } %>
+
         <hr>
          <% if (listing.reviews.length!=0) { %>
         <div class="row  mb-3 offset-3">
@@ -115,5 +141,101 @@
                 <div id="map"></div>
                 <script src="/js/map.js"> </script>
           </div>
+
+            
+
+ 
+
+
+<%# Load Razorpay checkout script %>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    const pricePerNight = <%= listing.price %>;
+    const listingId = "<%= listing._id %>";
+    const checkInInput = document.getElementById("checkIn");
+    const checkOutInput = document.getElementById("checkOut");
+    const totalRentDisplay = document.getElementById("totalRent");
+    const payBtn = document.getElementById("payBtn");
+
+    const today = new Date().toISOString().split("T")[0];
+    checkInInput.setAttribute("min", today);
+    checkOutInput.setAttribute("min", today);
+
+    let calculatedTotal = 0;
+
+    function calculateRent() {
+        const checkIn = new Date(checkInInput.value);
+        const checkOut = new Date(checkOutInput.value);
+        if (checkIn && checkOut && checkOut > checkIn) {
+            const nights = (checkOut - checkIn) / (1000 * 60 * 60 * 24);
+            calculatedTotal = nights * pricePerNight;
+            totalRentDisplay.innerText = `Total: ₹${calculatedTotal.toLocaleString("en-IN")} for ${nights} night(s)`;
+            payBtn.disabled = false;
+        } else {
+            totalRentDisplay.innerText = "";
+            calculatedTotal = 0;
+            payBtn.disabled = true;
+        }
+    }
+
+    checkInInput.addEventListener("change", calculateRent);
+    checkOutInput.addEventListener("change", calculateRent);
+
+    payBtn.addEventListener("click", async () => {
+        // Step 1 — get Razorpay order from backend
+        const res = await fetch(`/listings/${listingId}/bookings/create-order`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                booking: {
+                    checkIn: checkInInput.value,
+                    checkOut: checkOutInput.value
+                }
+            })
+        });
+
+        const data = await res.json();
+
+        // Step 2 — open Razorpay popup
+        const options = {
+            key: data.keyId,
+            amount: data.amount,
+            currency: data.currency,
+            name: "WanderStay",
+            description: data.listing,
+            order_id: data.orderId,
+            handler: async function (response) {
+                // Step 3 — verify payment on backend
+                const verifyRes = await fetch(`/listings/${listingId}/bookings/verify-payment`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature,
+                        checkIn: checkInInput.value,
+                        checkOut: checkOutInput.value,
+                        totalRent: calculatedTotal,
+                        listingId: listingId
+                    })
+                });
+
+                // redirect handled server-side via flash
+                window.location.href = "/bookings";
+            },
+            prefill: {
+                name: "<%= currUser ? currUser.username : '' %>",
+                email: "<%= currUser ? currUser.email : '' %>"
+            },
+            theme: {
+                color: "#212529" // matches your btn-dark color
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+    });
+</script>
 
   
