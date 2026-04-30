@@ -2,6 +2,8 @@ const Listing = require("./models/listing.js");
 const ExpressError= require("./utils/ExpressError.js");
 const {listingSchema ,reviewSchema}= require("./schema.js");
 const Review = require("./models/review.js");
+const Booking = require("./models/booking.js");
+
 
 module.exports.isLoggedIn = (req,res,next) => {
      if(!req.isAuthenticated()){
@@ -75,3 +77,25 @@ module.exports.addImageToBody = (req, res, next) => {
     res.locals.currUser = req.user;
     next();
 });
+
+
+module.exports.checkDateConflict = async (req, res, next) => {
+    const { id } = req.params; // listing id
+    const { checkIn, checkOut } = req.body.booking;
+
+    const conflict = await Booking.findOne({
+        listing: id,
+        status: { $ne: "cancelled" },
+        $or: [
+            { checkIn: { $lt: new Date(checkOut), $gte: new Date(checkIn) } },
+            { checkOut: { $gt: new Date(checkIn), $lte: new Date(checkOut) } }
+        ]
+    });
+
+    if (conflict) {
+         req.flash("booking already exists");
+         return res.redirect(`/listings/${id}`);
+    }
+
+    next();
+};

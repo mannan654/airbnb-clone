@@ -207,7 +207,7 @@
             order_id: data.orderId,
             handler: async function (response) {
                 // Step 3 — verify payment on backend
-                const verifyRes = await fetch(`/listings/${listingId}/bookings/verify-payment`, {
+                const verifyRes = await fetch(`/payment/verify`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
