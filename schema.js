@@ -17,3 +17,11 @@ module.exports.reviewSchema = Joi.object({
         comment: Joi.string().required(),
     }).required()
 })
+
+module.exports.bookingSchema = Joi.object({
+    booking: Joi.object({
+        checkIn: Joi.date().greater("now").required(),
+        checkOut: Joi.date().greater(Joi.ref("checkIn")).required(),
+        totalRent: Joi.number().min(0).required()
+    }).required()
+});

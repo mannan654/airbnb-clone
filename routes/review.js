@@ -11,7 +11,6 @@ const reviewController = require("../controllers/reviews.js");
 routes.route("/").post(isLoggedIn, validateReview , wrapAsync(reviewController.Newreview));
 
 //delete reviews
-
 routes.route("/:reviewId")
    .delete(isReviewOwner, reviewController.deleteReview);
 

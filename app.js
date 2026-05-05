@@ -10,6 +10,7 @@ const methodOverride=require("method-override");
 const ejsmate = require("ejs-mate");
 const ExpressError= require("./utils/ExpressError.js");
 const paymentRouter = require("./routes/payment.js");
+const hostRouter = require("./routes/host.js");
 
 
 
@@ -102,6 +103,10 @@ app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error=req.flash("error");
     res.locals.currUser=req.user
+     res.locals.currUser = req.user;
+    res.locals.search = "";        
+    res.locals.checkIn = "";       
+    res.locals.checkOut = "";
     next();
 })
 
@@ -115,6 +120,8 @@ app.use("/listings/:id/bookings", bookingRouter);
 app.use("/bookings", bookingRouter);
 
 app.use("/", paymentRouter);
+
+app.use("/host", hostRouter);
 
 
 app.use((req,res,next) => {

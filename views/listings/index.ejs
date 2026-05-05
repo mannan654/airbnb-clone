@@ -103,6 +103,25 @@
         </div>
     </div>
 
+        <% if (search || checkIn) { %>
+        <div class="mt-3 mb-2">
+            <% if (search) { %> 
+                <span>Results for: <b><%= search %></b></span>
+            <% } %>
+            <% if (checkIn && checkOut) { %>
+                &nbsp;|&nbsp; <span>Available from <b><%= new Date(checkIn).toDateString() %></b> to <b><%= new Date(checkOut).toDateString() %></b></span>
+            <% } %>
+            &nbsp; <a href="/listings" class="btn btn-outline-dark btn-sm">Clear</a>
+        </div>
+    <% } %>
+
+    <%# No results found %>
+    <% if (allListings.length === 0) { %>
+        <div class="mt-4">
+            <p>No listings found. <a href="/listings">Browse all listings</a></p>
+        </div>
+    <% } %>
+
     <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
         <% for (let listing of allListings) { %>
      <div class="card listing-card">

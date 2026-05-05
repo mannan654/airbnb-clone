@@ -69,7 +69,7 @@ module.exports.isReviewOwner = async (req, res, next) => {
 module.exports.addImageToBody = (req, res, next) => {
     if (req.file) {
         req.body.listing.image = req.file.path; 
-        // or filename if you prefer
+        
     }
     next();
 };
@@ -97,5 +97,23 @@ module.exports.checkDateConflict = async (req, res, next) => {
          return res.redirect(`/listings/${id}`);
     }
 
+    next();
+};
+
+module.exports.isBookingOwner = async (req, res, next) => {
+    const { bookingId } = req.params;
+    const booking = await Booking.findById(bookingId);
+    if (!booking.guest.equals(req.user._id)) {
+        req.flash("error", "You don't have permission to do that!");
+        return res.redirect("/bookings");
+    }
+    next();
+};
+
+module.exports.isHost = (req, res, next) => {
+    if (!req.user.isHost) {
+        req.flash("error", "You need to be a host to access this!");
+        return res.redirect("/host/become");
+    }
     next();
 };

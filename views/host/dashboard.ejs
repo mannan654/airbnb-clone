@@ -1,0 +1,100 @@
+<%- layout("/layouts/boilerplate") %>
+
+<div class="row offset-2 mt-3">
+    <div class="col-9">
+        <h3><u>Host Dashboard</u></h3>
+        <p><i>Welcome, <%= currUser.username %>!</i></p>
+
+        <%# Earnings Summary %>
+        <div class="card mb-4 p-3">
+            <h5><b>Total Earnings:</b> &#x20B9;<%= earnings.toLocaleString("en-IN") %></h5>
+            <p>
+                Pending Requests: <b><%= pendingBookings.length %></b> &nbsp;|&nbsp;
+                Confirmed Bookings: <b><%= confirmedBookings.length %></b> &nbsp;|&nbsp;
+                Your Listings: <b><%= myListings.length %></b>
+            </p>
+        </div>
+
+        <hr>
+
+        <%# Pending Booking Requests %>
+        <h4><b>Pending Requests</b></h4>
+        <% if (pendingBookings.length === 0) { %>
+            <p>No pending requests.</p>
+        <% } %>
+
+        <% for (let booking of pendingBookings) { %>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title"><%= booking.listing.title %></h5>
+                <p class="card-text">
+                    <b>Guest:</b> <%= booking.guest.username %> <br>
+                    <b>Check-In:</b> <%= booking.checkIn.toDateString() %> <br>
+                    <b>Check-Out:</b> <%= booking.checkOut.toDateString() %> <br>
+                    <b>Total:</b> &#x20B9;<%= booking.totalRent.toLocaleString("en-IN") %>
+                </p>
+                <form action="/host/bookings/<%= booking._id %>/accept" method="post" style="display:inline;">
+                    <button class="btn btn-dark">Accept</button>
+                </form>
+                &nbsp;
+                <form action="/host/bookings/<%= booking._id %>/reject" method="post" style="display:inline;">
+                    <button class="btn btn-outline-dark">Reject</button>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <hr>
+
+        <%# Confirmed Bookings %>
+        <h4><b>Confirmed Bookings</b></h4>
+        <% if (confirmedBookings.length === 0) { %>
+            <p>No confirmed bookings yet.</p>
+        <% } %>
+
+        <% for (let booking of confirmedBookings) { %>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title"><%= booking.listing.title %></h5>
+                <p class="card-text">
+                    <b>Guest:</b> <%= booking.guest.username %> <br>
+                    <b>Check-In:</b> <%= booking.checkIn.toDateString() %> <br>
+                    <b>Check-Out:</b> <%= booking.checkOut.toDateString() %> <br>
+                    <b>Total:</b> &#x20B9;<%= booking.totalRent.toLocaleString("en-IN") %> <br>
+                    <b>Payment ID:</b> <%= booking.paymentId %>
+                </p>
+            </div>
+        </div>
+        <% } %>
+
+        <hr>
+
+        <%#  Listings %>
+        <h4><b>Your Listings</b></h4>
+        <% if (myListings.length === 0) { %>
+            <p>No listings yet. <a href="/listings/new">Create one</a></p>
+        <% } %>
+
+        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+        <% for (let listing of myListings) { %>
+        <div class="card listing-card mb-3">
+            <a href="/listings/<%= listing._id %>">
+                <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_img" style="height:15rem; object-fit:cover;">
+            </a>
+            <div class="card-body">
+                <p class="card-text">
+                    <b><%= listing.title %></b> <br>
+                    &#x20B9; <%= listing.price.toLocaleString("en-IN") %>/night
+                </p>
+                <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark btn-sm">Edit</a>
+                &nbsp;
+                <form action="/listings/<%= listing._id %>/?_method=Delete" method="post" style="display:inline;">
+                    <button class="btn btn-outline-dark btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+        <% } %>
+        </div>
+
+    </div>
+</div>

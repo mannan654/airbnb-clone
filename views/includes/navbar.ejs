@@ -44,11 +44,34 @@
       </ul>
 
       <div class="navbar-nav ms-auto">
-        <form class="d-flex" role="search">
-        <input class="form-control me-2 search-inp" type="search" placeholder="Search Destination" />
-        <button class="btn btn-search" type="submit"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
-      </form>
-      </div>
+    <form class="d-flex" role="search" action="/listings" method="GET">
+        <input 
+            class="form-control me-2 search-inp" 
+            type="search" 
+            placeholder="Search Destination" 
+            name="search"
+            value="<%= typeof search !== 'undefined' ? search : '' %>"
+            autocomplete="off"
+        />
+        <input 
+            type="date" 
+            name="checkIn" 
+            class="form-control me-2"
+            value="<%= typeof checkIn !== 'undefined' ? checkIn : '' %>"
+            style="font-size:0.8rem; border-radius:1.5rem; padding: 0.5rem;"
+        />
+        <input 
+            type="date" 
+            name="checkOut" 
+            class="form-control me-2"
+            value="<%= typeof checkOut !== 'undefined' ? checkOut : '' %>"
+            style="font-size:0.8rem; border-radius:1.5rem; padding: 0.5rem;"
+        />
+        <button class="btn btn-search" type="submit">
+            <i class="fa-solid fa-magnifying-glass"></i>Search
+        </button>
+    </form>
+</div>
 
       <!-- RIGHT SIDE DROPDOWN -->
       <ul class="navbar-nav ms-auto">
@@ -73,6 +96,11 @@
               <li><a class="dropdown-item" href="/logout">LOGOUT</a></li>
               <li><a href="/bookings" class="nav-link">My Bookings</a></li>    
 
+              <% if (currUser.isHost) { %>
+               <li><a class="dropdown-item" href="/host/dashboard">Host Dashboard</a></li>
+             <% } else { %>
+               <li><a class="dropdown-item" href="/host/become">Become a Host</a></li>
+            <% } %>
               
               <% } %>  
           </ul>

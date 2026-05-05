@@ -183,7 +183,7 @@
     checkOutInput.addEventListener("change", calculateRent);
 
     payBtn.addEventListener("click", async () => {
-        // Step 1 — get Razorpay order from backend
+        //   get Razorpay order from backend
         const res = await fetch(`/listings/${listingId}/bookings/create-order`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -197,7 +197,7 @@
 
         const data = await res.json();
 
-        // Step 2 — open Razorpay popup
+        //  open Razorpay popup
         const options = {
             key: data.keyId,
             amount: data.amount,
@@ -229,7 +229,7 @@
                 email: "<%= currUser ? currUser.email : '' %>"
             },
             theme: {
-                color: "#212529" // matches your btn-dark color
+                color: "#212529" 
             }
         };
 

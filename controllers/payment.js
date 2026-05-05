@@ -9,19 +9,7 @@ const razorpay = new Razorpay({
 });
 
 
-const checkDateConflict = async (listingId, checkIn, checkOut) => {
-    const conflictingBooking = await Booking.findOne({
-        listing: listingId,
-        status: { $ne: "cancelled" },
-        $or: [
-            { checkIn: { $lt: new Date(checkOut), $gte: new Date(checkIn) } },
-            { checkOut: { $gt: new Date(checkIn), $lte: new Date(checkOut) } }
-        ]
-    });
-    return conflictingBooking;
-};
-
-// Step 1 — Create Razorpay order (called before payment)
+//  Create Razorpay order 
 module.exports.CreateOrder = async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
@@ -48,7 +36,7 @@ module.exports.CreateOrder = async (req, res) => {
     });
 };
 
-// Step 2 — Verify payment & save booking
+//  Verify payment & save booking
 module.exports.VerifyPayment = async (req, res) => {
     try {
         const {
@@ -60,7 +48,7 @@ module.exports.VerifyPayment = async (req, res) => {
             listingId
         } = req.body;
 
-        // 1. Verify signature
+        //  Verify signature
         const body = razorpay_order_id + "|" + razorpay_payment_id;
         const expectedSignature = crypto
             .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
@@ -72,25 +60,33 @@ module.exports.VerifyPayment = async (req, res) => {
             return res.redirect(`/listings/${listingId}`);
         }
 
-        // 2. Fetch listing & validate
+        const conflict = await Booking.findOne({
+        listing: listingId,
+        status: { $ne: "cancelled" },
+        $or: [
+            { checkIn: { $lt: new Date(checkOut), $gte: new Date(checkIn) } },
+            { checkOut: { $gt: new Date(checkIn), $lte: new Date(checkOut) } }
+        ]
+    });
+
+    if (conflict) {
+        req.flash("error", "Sorry! These dates just got booked by someone else.");
+        return res.redirect(`/listings/${listingId}`);
+    }
+
+        //  Fetch listing & validate
         const listing = await Listing.findById(listingId);
         if (!listing) {
             req.flash("error", "Listing no longer exists!");
             return res.redirect("/listings");
         }
 
-        // 3. Check date conflicts
-        const conflict = await checkDateConflict(listingId, checkIn, checkOut);
-        if (conflict) {
-            req.flash("error", "Those dates are already booked!");
-            return res.redirect(`/listings/${listingId}`);
-        }
-
-        // 4. Recalculate totalRent server-side
+        
+        //  Recalculate totalRent server-side
         const nights = (new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24);
         const totalRent = nights * listing.price;
 
-        // 5. Save booking
+        //  Save booking
         const newBooking = new Booking({
             listing: listingId,
             guest: req.user._id,

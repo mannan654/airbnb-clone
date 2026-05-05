@@ -9,20 +9,21 @@ const multer  = require('multer')
 const {storage} = require("../cloudconfig.js");
 const upload = multer({ storage });
 
+//NEW ROUTE
 
 router.route("/new")
 .get( isLoggedIn, listingController.Newlisting);
+
 
 router.route("/:id")
 .delete(isLoggedIn,isOwner, wrapAsync(listingController.Deletelisting) )
 .put(isLoggedIn,isOwner,upload.single("listing[image]"),addImageToBody,validateListing, wrapAsync(listingController.Updatelisting) )
 .get(validateListing, wrapAsync(listingController.Showlisting) );
 
+
 //edit route
 router.route("/:id/edit")
 .get(isLoggedIn,isOwner, wrapAsync(listingController.Editlisting));
-
-//NEW ROUTE
 
 
 //create route

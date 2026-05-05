@@ -1,5 +1,6 @@
 const Listing = require("../models/listing.js");
 const maptiler = require("@maptiler/client");
+const Booking = require("../models/booking.js");
 maptiler.config.apiKey = process.env.MAPTILER_KEY;
 
 
@@ -85,8 +86,34 @@ module.exports.Createlisting = async(req,res,next) => {
         res.redirect("/listings"); 
 };
 
-module.exports.Alllistings = async(req,res) => {
-     const allListings = await Listing.find({});
-     res.render("listings/index.ejs",{allListings});
+     module.exports.Alllistings = async(req, res) => {
+    const { search, checkIn, checkOut } = req.query;
+
+    let query = {};
+
+    
+    if (search && search.trim() !== "") {
+        query.$or = [
+            { location: { $regex: search, $options: "i" } },
+            { country: { $regex: search, $options: "i" } }
+        ];
+    }
+
+    
+    if (checkIn && checkOut) {
+        const bookedListingIds = await Booking.find({
+            status: { $ne: "cancelled" },
+            $or: [
+                { checkIn: { $lt: new Date(checkOut), $gte: new Date(checkIn) } },
+                { checkOut: { $gt: new Date(checkIn), $lte: new Date(checkOut) } }
+            ]
+        }).distinct("listing");
+
+        query._id = { $nin: bookedListingIds }; 
+    }
+
+    const allListings = await Listing.find(query);
+    res.render("listings/index.ejs", { allListings, search, checkIn, checkOut });
 };
+
 
